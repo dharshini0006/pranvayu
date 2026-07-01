@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PranVayu — Chennai Air Quality Advisor</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  min-height:100vh;
+  background:#f0f7f0;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 15%, #d4edda 0%, transparent 60%),
+    radial-gradient(ellipse 60% 70% at 85% 85%, #c8e6c9 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 75% 20%, #e8f5e9 0%, transparent 55%),
+    radial-gradient(ellipse 30% 40% at 25% 80%, #dcedc8 0%, transparent 55%);
+  background-color:#f0f7f0;
+  z-index:0;pointer-events:none;
+}
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(circle 280px at 10% 50%, #a5d6a722 0%, transparent 70%),
+    radial-gradient(circle 200px at 90% 30%, #b9f6ca18 0%, transparent 70%),
+    radial-gradient(circle 240px at 55% 80%, #c8e6c918 0%, transparent 70%);
+  z-index:0;pointer-events:none;
+  animation:breathe 8s ease-in-out infinite alternate;
+}
+@keyframes breathe{0%{opacity:0.5}100%{opacity:1}}
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.p{position:absolute;border-radius:50%;background:rgba(76,175,80,0.07);animation:float linear infinite;}
+@keyframes float{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:1}90%{opacity:0.4}
+  100%{transform:translateY(-10vh) scale(1);opacity:0}
+}
+header,#app{position:relative;z-index:1}
+header{
+  background:rgba(255,255,255,0.75);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(76,175,80,0.18);
+  padding:14px 24px;
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:10;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-leaf{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,#43a047,#66bb6a);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:18px;
+  box-shadow:0 2px 10px rgba(76,175,80,0.25);
+}
+.logo h1{font-size:1.2rem;font-weight:600;color:#2e7d32;letter-spacing:0.3px}
+.logo p{font-size:0.7rem;color:#7cb87e;margin-top:1px}
+.lang-toggle{display:flex;background:rgba(255,255,255,0.6);border:1px solid rgba(76,175,80,0.2);border-radius:8px;overflow:hidden}
+.lang-btn{padding:6px 14px;border:none;background:transparent;color:#7cb87e;cursor:pointer;font-size:0.8rem;transition:all 0.2s}
+.lang-btn.active{background:#43a047;color:#fff;font-weight:600}
+#app{max-width:1000px;margin:0 auto;padding:24px 16px}
+#onboarding{
+  max-width:520px;margin:40px auto;
+  background:rgba(255,255,255,0.82);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(76,175,80,0.2);
+  border-radius:20px;padding:36px;
+  box-shadow:0 4px 24px rgba(76,175,80,0.08);
+}
+.ob-icon{
+  width:64px;height:64px;
+  background:linear-gradient(135deg,#e8f5e9,#c8e6c9);
+  border-radius:16px;margin:0 auto 16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;border:1px solid rgba(76,175,80,0.2);
+}
+#onboarding h2{text-align:center;font-size:1.2rem;color:#2e7d32;margin-bottom:6px}
+#onboarding .sub{text-align:center;color:#7cb87e;font-size:0.82rem;margin-bottom:20px;line-height:1.5}
+.privacy-note{
+  display:flex;align-items:center;gap:8px;
+  background:#f1f8e9;border:1px solid rgba(76,175,80,0.25);
+  border-radius:8px;padding:9px 13px;
+  font-size:0.76rem;color:#558b2f;margin-bottom:18px;
+}
+.privacy-note i{color:#7cb87e;font-size:14px;flex-shrink:0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+label{font-size:0.7rem;color:#7cb87e;text-transform:uppercase;letter-spacing:0.6px;font-weight:600}
+select,input[type=text]{
+  background:rgba(255,255,255,0.8);
+  border:1px solid rgba(76,175,80,0.22);
+  border-radius:8px;color:#2e4a2e;
+  padding:9px 12px;font-size:0.85rem;
+  outline:none;transition:border 0.2s;width:100%;
+}
+select:focus,input[type=text]:focus{border-color:rgba(76,175,80,0.5)}
+.btn-primary{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,#43a047,#66bb6a);
+  color:#fff;border:none;border-radius:10px;
+  font-size:0.9rem;font-weight:600;cursor:pointer;
+  transition:opacity 0.2s;margin-top:6px;
+  box-shadow:0 3px 14px rgba(76,175,80,0.28);
+}
+.btn-primary:hover{opacity:0.88}
+#dashboard{display:none}
+.dashboard-grid{display:grid;grid-template-columns:1fr 280px;gap:16px}
+.left-panel{display:flex;flex-direction:column;gap:14px}
+.search-bar{
+  display:flex;gap:8px;align-items:center;
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(76,175,80,0.2);
+  border-radius:14px;padding:12px 16px;
+  box-shadow:0 2px 10px rgba(76,175,80,0.06);
+}
+.search-wrap{position:relative;flex:1}
+.search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#7cb87e;font-size:16px;pointer-events:none}
+.search-wrap input{padding-left:34px;background:transparent;border:none;color:#2e4a2e;width:100%;font-size:0.88rem;outline:none}
+.search-wrap input::placeholder{color:#a5c8a5}
+.btn-check{
+  padding:9px 20px;
+  background:linear-gradient(135deg,#43a047,#66bb6a);
+  color:#fff;border:none;border-radius:9px;
+  font-size:0.83rem;font-weight:600;cursor:pointer;
+  white-space:nowrap;transition:opacity 0.2s;
+  box-shadow:0 2px 10px rgba(76,175,80,0.22);
+}
+.btn-check:hover{opacity:0.88}
+.btn-edit{
+  padding:9px 13px;background:transparent;
+  color:#7cb87e;border:1px solid rgba(76,175,80,0.2);
+  border-radius:9px;font-size:0.8rem;cursor:pointer;transition:all 0.2s;
+}
+.btn-edit:hover{border-color:rgba(76,175,80,0.4);color:#43a047;background:#f1f8e9}
+.zone-grid-wrap{
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(76,175,80,0.18);
+  border-radius:14px;padding:16px;
+  box-shadow:0 2px 10px rgba(76,175,80,0.05);
+}
+.section-label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.6px;color:#7cb87e;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.section-label i{font-size:14px;color:#66bb6a}
+.zone-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.zone-chip{border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;border:1px solid transparent;transition:all 0.2s;}
+.zone-chip:hover{transform:translateY(-2px)}
+.zone-chip .zn{font-size:0.68rem;font-weight:600;margin-bottom:3px}
+.zone-chip .za{font-size:1.1rem;font-weight:600}
+.zg{background:#f1f8e9;border-color:#c8e6c9}.zg .zn{color:#558b2f}.zg .za{color:#43a047}
+.zm{background:#fff8e1;border-color:#ffe082}.zm .zn{color:#e65100}.zm .za{color:#f57c00}
+.zs{background:#fff3e0;border-color:#ffcc80}.zs .zn{color:#bf360c}.zs .za{color:#e64a19}
+.zb{background:#fce4ec;border-color:#f48fb1}.zb .zn{color:#880e4f}.zb .za{color:#c2185b}
+.zactive{outline:2px solid #43a047;outline-offset:2px;transform:translateY(-2px)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:0.68rem;color:#7cb87e}
+.ldot{width:7px;height:7px;border-radius:50%}
+.aqi-hero{
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(76,175,80,0.18);
+  border-radius:14px;padding:20px;
+  display:flex;gap:20px;align-items:center;
+  box-shadow:0 2px 10px rgba(76,175,80,0.06);
+}
+.aqi-ring{
+  width:90px;height:90px;border-radius:50%;
+  border:4px solid #43a047;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;flex-shrink:0;
+  transition:all 0.4s;box-shadow:0 0 16px rgba(76,175,80,0.18);
+}
+.aqi-ring .num{font-size:1.8rem;font-weight:700;line-height:1;color:#2e7d32}
+.aqi-ring .sub{font-size:0.6rem;color:#7cb87e;margin-top:2px;text-transform:uppercase;letter-spacing:0.5px}
+.aqi-meta{flex:1}
+.aqi-meta h2{font-size:1rem;font-weight:600;color:#2e4a2e;margin-bottom:4px}
+.aqi-meta p{font-size:0.82rem;color:#7cb87e;line-height:1.5;margin-bottom:10px}
+.bar-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#43a047,#f9a825,#e64a19,#c2185b);position:relative;margin-bottom:4px}
+.bar-pin{position:absolute;top:-4px;width:3px;height:13px;background:#2e4a2e;border-radius:2px;transform:translateX(-50%);transition:left 0.5s ease}
+.bar-labels{display:flex;justify-content:space-between;font-size:0.62rem;color:#a5c8a5}
+.wpills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.wpill{
+  background:#f1f8e9;border:1px solid rgba(76,175,80,0.2);
+  border-radius:20px;padding:4px 10px;
+  font-size:0.75rem;color:#558b2f;
+  display:flex;align-items:center;gap:4px;
+}
+.wpill i{font-size:12px;color:#7cb87e}
+.loc-badge{text-align:right;flex-shrink:0}
+.loc-name{font-size:0.85rem;font-weight:600;color:#2e7d32}
+.loc-time{font-size:0.68rem;color:#a5c8a5;margin-top:3px}
+.mini-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mini-card{
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(76,175,80,0.15);
+  border-radius:12px;padding:14px;
+  box-shadow:0 2px 8px rgba(76,175,80,0.05);
+}
+.mlabel{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.5px;color:#7cb87e;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.mlabel i{font-size:13px;color:#66bb6a}
+.mini-card p,.mini-card ul{font-size:0.8rem;color:#2e4a2e;line-height:1.6}
+.mini-card ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.mini-card ul li{padding-left:14px;position:relative}
+.mini-card ul li::before{content:"›";position:absolute;left:0;color:#66bb6a;font-weight:700}
+.zone-note{
+  background:#f1f8e9;border:1px solid rgba(76,175,80,0.25);
+  border-radius:10px;padding:11px 14px;
+  font-size:0.78rem;color:#558b2f;line-height:1.5;
+  display:flex;gap:8px;align-items:flex-start;
+  margin-top:14px;
+}
+.zone-note i{font-size:14px;color:#7cb87e;flex-shrink:0;margin-top:1px}
+.source-strip{
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  font-size:0.7rem;color:#a5c8a5;padding:0 2px;margin-top:10px;
+}
+.source-strip i{font-size:12px;vertical-align:-1px}
+.right-panel{display:flex;flex-direction:column;gap:14px}
+.glass-card{
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(76,175,80,0.18);
+  border-radius:14px;padding:16px;
+  box-shadow:0 2px 10px rgba(76,175,80,0.05);
+}
+.card-label{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.6px;color:#66bb6a;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card-label i{font-size:14px}
+.ai-text{font-size:0.83rem;color:#2e4a2e;line-height:1.75;word-break:break-word;overflow-wrap:break-word;white-space:normal}
+.profile-rows{display:flex;flex-direction:column;gap:8px}
+.profile-row{display:flex;justify-content:space-between;align-items:center;font-size:0.8rem}
+.pk{color:#a5c8a5}
+.pv{color:#2e7d32;font-weight:600}
+.btn-edit-sm{
+  width:100%;margin-top:10px;padding:7px;
+  border:1px solid rgba(76,175,80,0.22);
+  border-radius:8px;background:transparent;
+  color:#7cb87e;font-size:0.78rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:all 0.2s;
+}
+.btn-edit-sm:hover{background:#f1f8e9;color:#43a047}
+.btn-edit-sm i{font-size:13px}
+#loading{display:none;text-align:center;padding:50px 0}
+.spinner{
+  width:40px;height:40px;
+  border:3px solid rgba(76,175,80,0.15);
+  border-top-color:#43a047;border-radius:50%;
+  animation:spin 0.7s linear infinite;
+  margin:0 auto 14px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading p{color:#7cb87e;font-size:0.85rem}
+.rg{border-color:#43a047;box-shadow:0 0 16px rgba(76,175,80,0.2)}
+.rg .num{color:#2e7d32}.rg .sub{color:#7cb87e}
+.rm{border-color:#f9a825;box-shadow:0 0 16px rgba(249,168,37,0.2)}
+.rm .num{color:#e65100}.rm .sub{color:#f9a825}
+.rs{border-color:#e64a19;box-shadow:0 0 16px rgba(230,74,25,0.2)}
+.rs .num{color:#bf360c}.rs .sub{color:#e64a19}
+.ru{border-color:#c2185b;box-shadow:0 0 16px rgba(194,24,91,0.2)}
+.ru .num{color:#880e4f}.ru .sub{color:#c2185b}
+.rv{border-color:#7b1fa2;box-shadow:0 0 16px rgba(123,31,162,0.2)}
+.rv .num{color:#4a148c}.rv .sub{color:#7b1fa2}
+@media(max-width:680px){
+  .dashboard-grid{grid-template-columns:1fr}
+  .zone-grid{grid-template-columns:repeat(3,1fr)}
+  .mini-cards{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-leaf"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+    <div>
+      <h1>PranVayu</h1>
+      <p>Chennai air quality & health advisor</p>
+    </div>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('English',this)">English</button>
+    <button class="lang-btn" onclick="setLang('Tamil',this)">தமிழ்</button>
+  </div>
+</header>
+
+<div id="app">
+
+  <!-- ONBOARDING -->
+  <div id="onboarding">
+    <div class="ob-icon"><i class="ti ti-lungs" style="color:#7acc8a" aria-hidden="true"></i></div>
+    <h2>Set up your health profile</h2>
+    <p class="sub">We personalise air quality advice based on your profile.<br>Everything stays on your device only.</p>
+    <div class="privacy-note">
+      <i class="ti ti-lock" aria-hidden="true"></i>
+      Your data never leaves your device — stored in browser only, never on any server.
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Age group</label>
+        <select id="age_group">
+          <option value="under-18">Under 18</option>
+          <option value="18-25" selected>18 – 25</option>
+          <option value="26-40">26 – 40</option>
+          <option value="41-60">41 – 60</option>
+          <option value="60+">60+</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Health condition</label>
+        <select id="condition">
+          <option value="none" selected>None / Healthy</option>
+          <option value="asthma">Asthma</option>
+          <option value="heart">Heart condition</option>
+          <option value="diabetes">Diabetes</option>
+          <option value="elderly">Elderly / Low immunity</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Daily activity</label>
+        <select id="activity">
+          <option value="indoor">Mostly indoor</option>
+          <option value="moderate" selected>Daily commuter</option>
+          <option value="outdoor">Heavy outdoor worker</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your area in Chennai</label>
+        <input type="text" id="ob_area" placeholder="e.g. Velachery, Adyar..."/>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">
+      Save profile & check air quality →
+    </button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard">
+    <div class="dashboard-grid">
+
+      <!-- LEFT -->
+      <div class="left-panel">
+
+        <div class="search-bar">
+          <div class="search-wrap">
+            <i class="ti ti-map-pin" aria-hidden="true"></i>
+            <input type="text" id="area_input"
+              placeholder="Type any Chennai area and press Enter..."
+              onkeydown="if(event.key==='Enter') analyze()"/>
+          </div>
+          <button class="btn-check" onclick="analyze()">Check now</button>
+          <button class="btn-edit" onclick="editProfile()"><i class="ti ti-edit" aria-hidden="true"></i></button>
+        </div>
+
+        <!-- Zone grid -->
+        <div class="zone-grid-wrap">
+          <div class="section-label">
+            <i class="ti ti-layout-grid" aria-hidden="true"></i>
+            Chennai zones — tap any to switch
+          </div>
+          <div class="zone-grid" id="zone_grid">
+            <div class="zone-chip zg" onclick="quickZone('Adyar',this)"><div class="zn">Adyar</div><div class="za">—</div></div>
+            <div class="zone-chip zm" onclick="quickZone('Anna Nagar',this)"><div class="zn">Anna Nagar</div><div class="za">—</div></div>
+            <div class="zone-chip zs" onclick="quickZone('Guindy',this)"><div class="zn">Guindy</div><div class="za">—</div></div>
+            <div class="zone-chip zm" onclick="quickZone('Ramapuram',this)"><div class="zn">Ramapuram</div><div class="za">—</div></div>
+            <div class="zone-chip zm" onclick="quickZone('Velachery',this)"><div class="zn">Velachery</div><div class="za">—</div></div>
+            <div class="zone-chip zg" onclick="quickZone('Besant Nagar',this)"><div class="zn">Besant Nagar</div><div class="za">—</div></div>
+            <div class="zone-chip zs" onclick="quickZone('Tambaram',this)"><div class="zn">Tambaram</div><div class="za">—</div></div>
+            <div class="zone-chip zm" onclick="quickZone('T. Nagar',this)"><div class="zn">T. Nagar</div><div class="za">—</div></div>
+          </div>
+          <div class="legend" style="margin-top:10px">
+            <div class="legend-item"><div class="ldot" style="background:#2d8a3a"></div>Good (0–50)</div>
+            <div class="legend-item"><div class="ldot" style="background:#ba8820"></div>Moderate (51–100)</div>
+            <div class="legend-item"><div class="ldot" style="background:#c05820"></div>Sensitive (101–150)</div>
+            <div class="legend-item"><div class="ldot" style="background:#b83030"></div>Unhealthy (150+)</div>
+          </div>
+        </div>
+
+        <div id="loading">
+          <div class="spinner"></div>
+          <p>Fetching live air quality data...</p>
+        </div>
+
+        <div id="results" style="display:none">
+
+          <!-- AQI hero -->
+          <div class="aqi-hero">
+            <div class="aqi-ring rg" id="aqi_ring">
+              <span class="num" id="aqi_num">--</span>
+              <span class="sub">PM2.5</span>
+            </div>
+            <div class="aqi-meta">
+              <h2 id="risk_level">--</h2>
+              <p id="risk_desc">--</p>
+              <div class="bar-track"><div class="bar-pin" id="bar_pin"></div></div>
+              <div class="bar-labels"><span>Good</span><span>Moderate</span><span>Sensitive</span><span>Unhealthy</span></div>
+              <div class="wpills" id="wpills"></div>
+            </div>
+            <div class="loc-badge">
+              <div class="loc-name" id="loc_name">--</div>
+              <div class="loc-time" id="loc_time">--</div>
+            </div>
+          </div>
+
+          <!-- 2 mini cards -->
+          <div class="mini-cards">
+            <div class="mini-card">
+              <div class="mlabel"><i class="ti ti-bus" aria-hidden="true"></i>commute tips</div>
+              <ul id="commute_tips"></ul>
+            </div>
+            <div class="mini-card">
+              <div class="mlabel"><i class="ti ti-building-factory-2" aria-hidden="true"></i>zone info</div>
+              <p id="zone_note_mini">--</p>
+            </div>
+          </div>
+
+          <div class="zone-note" id="zone_note_bar">
+            <i class="ti ti-info-circle" aria-hidden="true"></i>
+            <span id="zone_note_text">--</span>
+          </div>
+
+          <div class="source-strip">
+            <span><i class="ti ti-satellite" aria-hidden="true"></i> <span id="source_text"></span></span>
+            <span id="disclaimer_text"></span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="right-panel">
+        <div class="glass-card">
+          <div class="card-label"><i class="ti ti-sparkles" aria-hidden="true"></i>AI health advice</div>
+          <p class="ai-text" id="ai_advice">Your personalised advice will appear here after checking your area.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-label"><i class="ti ti-user-circle" aria-hidden="true"></i>your profile</div>
+          <div class="profile-rows">
+            <div class="profile-row"><span class="pk">Age</span><span class="pv" id="p_age">--</span></div>
+            <div class="profile-row"><span class="pk">Condition</span><span class="pv" id="p_cond">--</span></div>
+            <div class="profile-row"><span class="pk">Activity</span><span class="pv" id="p_act">--</span></div>
+            <div class="profile-row"><span class="pk">Language</span><span class="pv" id="p_lang">--</span></div>
+          </div>
+          <button class="btn-edit-sm" onclick="editProfile()">
+            <i class="ti ti-edit" aria-hidden="true"></i> Edit profile
+          </button>
+        </div>
+
+        <div class="glass-card" id="updated_card" style="display:none">
+          <div class="card-label"><i class="ti ti-clock-hour-4" aria-hidden="true"></i>last updated</div>
+          <p style="font-size:0.85rem;color:#2e7d32;font-weight:600" id="update_time">--</p>
+          <p style="font-size:0.7rem;color:#7cb87e;margin-top:3px">Nearest AQI station · Zone-adjusted estimate</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let currentLang = 'English';
+let userProfile = {};
+let lastCoords = null;
+
+// ── Particles
+(function(){
+  const wrap = document.getElementById('particles');
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className='p';
+    const size=4+Math.random()*12;
+    p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;animation-duration:${12+Math.random()*20}s;animation-delay:${Math.random()*15}s;opacity:${0.04+Math.random()*0.08};`;
+    wrap.appendChild(p);
+  }
+})();
+
+// ── Language toggle — regenerates if results already showing
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateProfileDisplay();
+  const resultsVisible = document.getElementById('results').style.display !== 'none';
+  if (resultsVisible && lastCoords) {
+    fetchAndRender(lastCoords.lat, lastCoords.lon, lastCoords.name);
+  }
+}
+
+// ── Geocode
+async function geocodeArea(area) {
+  try {
+    const res = await fetch(`/geocode?area=${encodeURIComponent(area)}`);
+    const data = await res.json();
+    if (data.error) return null;
+    return { lat: data.lat, lon: data.lon, name: area };
+  } catch(e) { return null; }
+}
+
+// ── Quick zone tap — passes element directly, no event dependency
+function quickZone(name, el) {
+  document.getElementById('area_input').value = name;
+  document.querySelectorAll('.zone-chip').forEach(c => c.classList.remove('zactive'));
+  el.classList.add('zactive');
+  analyze();
+}
+
+// ── AQI helpers
+function aqiRingClass(aqi) {
+  if (aqi<=50)  return 'rg';
+  if (aqi<=100) return 'rm';
+  if (aqi<=150) return 'rs';
+  if (aqi<=200) return 'ru';
+  return 'rv';
+}
+function aqiPct(aqi) { return Math.min(Math.round((aqi/300)*100),100); }
+
+// ── Profile display
+const condMap = {none:'Healthy',asthma:'Asthma',heart:'Heart condition',diabetes:'Diabetes',elderly:'Elderly'};
+const actMap  = {indoor:'Mostly indoor',moderate:'Daily commuter',outdoor:'Outdoor worker'};
+
+function updateProfileDisplay() {
+  if (!userProfile.age_group) return;
+  document.getElementById('p_age').textContent  = userProfile.age_group;
+  document.getElementById('p_cond').textContent = condMap[userProfile.condition] || 'Healthy';
+  document.getElementById('p_act').textContent  = actMap[userProfile.activity]   || 'Commuter';
+  document.getElementById('p_lang').textContent = currentLang;
+}
+
+// ── Save profile
+function saveProfile() {
+  const area = document.getElementById('ob_area').value.trim() || 'Chennai Central';
+  userProfile = {
+    age_group: document.getElementById('age_group').value,
+    condition:  document.getElementById('condition').value,
+    activity:   document.getElementById('activity').value,
+    area
+  };
+  localStorage.setItem('pranvayu_profile', JSON.stringify(userProfile));
+  showDashboard();
+  document.getElementById('area_input').value = area;
+  updateProfileDisplay();
+  analyze();
+}
+
+function showDashboard() {
+  document.getElementById('onboarding').style.display = 'none';
+  document.getElementById('dashboard').style.display  = 'block';
+  if (userProfile.area) document.getElementById('area_input').value = userProfile.area;
+  updateProfileDisplay();
+}
+
+function editProfile() {
+  document.getElementById('dashboard').style.display  = 'none';
+  document.getElementById('onboarding').style.display = 'block';
+  if (userProfile.age_group) {
+    document.getElementById('age_group').value = userProfile.age_group;
+    document.getElementById('condition').value  = userProfile.condition;
+    document.getElementById('activity').value   = userProfile.activity;
+    document.getElementById('ob_area').value    = userProfile.area || '';
+  }
+}
+
+// ── Error display
+function showError(msg) {
+  document.getElementById('loading').style.display  = 'none';
+  document.getElementById('results').style.display  = 'none';
+  let box = document.getElementById('area_error');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'area_error';
+    box.style.cssText = 'background:#fff0f0;border:1px solid rgba(180,40,40,0.3);border-radius:12px;padding:16px 20px;color:#c04040;font-size:0.85rem;display:flex;align-items:center;gap:10px;margin-top:8px';
+    document.querySelector('.left-panel').appendChild(box);
+  }
+  box.innerHTML = `<i class="ti ti-alert-circle" style="font-size:20px;flex-shrink:0"></i><div><strong>Area not found</strong><br><span style="color:#7a8a7a;font-size:0.78rem">${msg}</span></div>`;
+  box.style.display = 'flex';
+}
+function hideError() {
+  const box = document.getElementById('area_error');
+  if (box) box.style.display = 'none';
+}
+
+// ── Core render
+async function fetchAndRender(lat, lon, areaName) {
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  hideError();
+
+  try {
+    const res = await fetch('/analyze', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        lat, lon, zone: areaName,
+        age_group: userProfile.age_group || '18-25',
+        condition: userProfile.condition  || 'none',
+        activity:  userProfile.activity   || 'moderate',
+        language:  currentLang
+      })
+    });
+    const d = await res.json();
+
+    // AQI ring
+    const ring = document.getElementById('aqi_ring');
+    ring.className = 'aqi-ring ' + aqiRingClass(d.aqi);
+    document.getElementById('aqi_num').textContent    = d.aqi;
+    document.getElementById('bar_pin').style.left     = aqiPct(d.aqi) + '%';
+    document.getElementById('risk_level').textContent = d.risk_level;
+    document.getElementById('risk_desc').textContent  = d.risk_description;
+
+    // Location
+    document.getElementById('loc_name').textContent = areaName + ', Chennai';
+    document.getElementById('loc_time').textContent = 'Updated ' + new Date().toLocaleTimeString();
+
+    // Weather pills
+    const w = d.weather;
+    document.getElementById('wpills').innerHTML = `
+      <div class="wpill"><i class="ti ti-temperature" aria-hidden="true"></i>${w.temp}°C</div>
+      <div class="wpill"><i class="ti ti-droplet" aria-hidden="true"></i>${w.humidity}%</div>
+      <div class="wpill"><i class="ti ti-wind" aria-hidden="true"></i>${w.wind_speed} m/s</div>
+      <div class="wpill"><i class="ti ti-cloud" aria-hidden="true"></i>${w.description}</div>
+    `;
+
+    // Commute tips
+    const tips = document.getElementById('commute_tips');
+    tips.innerHTML = d.commute_tips.length
+      ? d.commute_tips.map(t => `<li>${t}</li>`).join('')
+      : '<li>No special precautions needed today.</li>';
+
+    // Zone info
+    const ztype = d.zone_type || 'general';
+    const ztypeLabel = ztype==='industrial' ? 'Industrial zone — higher pollution likely'
+                     : ztype==='traffic'    ? 'Traffic zone — peak hour caution advised'
+                     : ztype==='residential'? 'Residential zone — typically cleaner air'
+                     : 'General zone';
+    document.getElementById('zone_note_mini').textContent = ztypeLabel;
+    document.getElementById('zone_note_text').textContent = d.zone_note;
+
+    // Source + disclaimer
+    document.getElementById('source_text').textContent     = d.source;
+    document.getElementById('disclaimer_text').textContent = d.disclaimer;
+
+    // AI advice
+    document.getElementById('ai_advice').textContent = d.ai_advice;
+
+    // Profile
+    updateProfileDisplay();
+
+    // Last updated
+    document.getElementById('update_time').textContent = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('updated_card').style.display = 'block';
+
+    // Highlight active zone chip
+    document.querySelectorAll('.zone-chip').forEach(c => {
+      c.classList.remove('zactive');
+      if (c.querySelector('.zn').textContent.trim() === areaName) c.classList.add('zactive');
+    });
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+
+  } catch(err) {
+    document.getElementById('loading').innerHTML = '<p style="color:#c04040">Something went wrong. Is the backend running?</p>';
+  }
+}
+
+// ── Main analyze
+async function analyze() {
+  const areaInput = document.getElementById('area_input').value.trim();
+  if (!areaInput) { alert('Please enter your Chennai area first.'); return; }
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  hideError();
+
+  const coords = await geocodeArea(areaInput);
+  if (!coords) {
+    showError(`"${areaInput}" could not be found. Try a known Chennai area like Adyar, Tambaram, or Perambur.`);
+    return;
+  }
+  lastCoords = { lat: coords.lat, lon: coords.lon, name: areaInput };
+  await fetchAndRender(coords.lat, coords.lon, areaInput);
+}
+
+// ── On page load
+const saved = localStorage.getItem('pranvayu_profile');
+if (saved) {
+  userProfile = JSON.parse(saved);
+  showDashboard();
+  analyze();
+}
+</script>
+</body>
+</html>
